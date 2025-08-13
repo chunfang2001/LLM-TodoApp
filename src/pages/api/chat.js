@@ -1,21 +1,24 @@
-import openai from '@/lib/openai'
+import openai from "@/lib/openai";
 
-export async function POST(req) {
-  const { prompt } = await req.json()
+export default async function handler(req, res) {
+  if (req.method == "POST") {
+    const { inputPrompt } = await req.body;
 
-  console.log(prompt);
+    const systemPrompt =  { role: 'system', content: 'You are a helpful assistant. Try to answer the question less than 20 words' }
+    const consumePrompt = [
+        systemPrompt,
+        ...inputPrompt
+    ]
+    
+     const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: consumePrompt
+    })
 
-//   const completion = await openai.chat.completions.create({
-//     model: 'gpt-4o-mini',
-//     messages: [
-//       { role: 'system', content: 'You are a helpful assistant.' },
-//       { role: 'user', content: prompt }
-//     ]
-//   })
+    const reply = completion.choices[0].message
 
- completion.choices[0].message
+    return res.status(200).json({ role: reply.role, reply: reply.content });
+  }
 
-  return new Response(JSON.stringify({ result: "Hello"}), {
-    headers: { 'Content-Type': 'application/json' }
-  })
+  return res.status(200).json({ reply: `Error` });
 }

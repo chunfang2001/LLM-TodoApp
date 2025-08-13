@@ -12,9 +12,27 @@ export default function Chatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  function sendMessage() {
+  async function sendMessage() {
     if (!input.trim()) return;
-    setMessages([...messages, { role: "user", content: input }]);
+    
+    const newMessage = [...messages, { role: "user", content: input }]
+
+    setMessages((prev) => {
+      return newMessage;
+    });
+
+    const res = await fetch("api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ inputPrompt: newMessage }),
+    });
+
+    const data = await res.json();
+    console.log(data);
+
+    setMessages((prev) => {
+      return [...prev, { role: "assistant", content: data.reply }];
+    });
     setInput("");
   }
 
